@@ -34,7 +34,7 @@ Exit status 2 means that a file could not be read or written, or that `rubric.js
 | Key | What it holds |
 | --- | --- |
 | `version` | 1 |
-| `theme` | the name of a theme that comes with Shiki, or the path of a VS Code theme that ends in `.json`. Without it, `one-dark-pro` |
+| `theme` | the name of a theme that comes with Shiki, or the path of a VS Code theme that ends in `.json`, without comments in it. Without it, `one-dark-pro` |
 | `grammars` | the project's own languages: a name, and the path of its TextMate grammar. One with the name of a language rubric knows takes its place |
 | `pictures` | one entry for each SVG |
 | `file` | where the SVG goes, in a folder that exists |

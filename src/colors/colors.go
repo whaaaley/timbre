@@ -49,7 +49,7 @@ func New(theme string, own Own) (*Painter, error) {
 		options = append(options, nuri.WithGrammar(ours+name, own.Grammars[name]))
 	}
 	if own.Theme != nil {
-		if err := holds(own.Theme, "tokenColors", "settings"); err != nil {
+		if err := holds(own.Theme, "tokenColors", "settings", "colors"); err != nil {
 			return nil, fmt.Errorf("the theme %s %w", theme, err)
 		}
 		options = append(options, nuri.WithTheme(theme, own.Theme))

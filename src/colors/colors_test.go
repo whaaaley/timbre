@@ -118,3 +118,11 @@ func TestTheProjectsGrammarGoesBeforeShikis(t *testing.T) {
 		}
 	}
 }
+
+func TestAThemeMayHoldNothingButTheEditorsColors(t *testing.T) {
+	plain := `{"type": "dark", "colors": {"editor.background": "#101010", "editor.foreground": "#eeeeee"}}`
+	page := paint(t, "mine.json", Own{Theme: []byte(plain)}, "func a", "go")
+	if page.Background != "#101010" || colorOf(t, page, "func") != "#eeeeee" {
+		t.Fatalf("got %+v", page)
+	}
+}

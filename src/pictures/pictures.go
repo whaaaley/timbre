@@ -92,6 +92,18 @@ func settle(pictures []Picture) error {
 		}
 		p.Block = max(p.Block, 1)
 	}
+	return apart(pictures)
+}
+
+// apart refuses a picture that would be written over the code of one.
+func apart(pictures []Picture) error {
+	for _, drawn := range pictures {
+		for _, p := range pictures {
+			if clash(drawn.File, p.Code) {
+				return fmt.Errorf("the picture %s would take the place of the code %s", drawn.File, p.Code)
+			}
+		}
+	}
 	return nil
 }
 
