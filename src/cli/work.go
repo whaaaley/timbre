@@ -90,7 +90,7 @@ func every() ([]drawn, *failure) {
 	return all, nil
 }
 
-// kept refuses a picture that would be written over a file it is drawn from.
+// kept refuses a picture that would be written over a file that is read, or over another picture.
 func kept(file pictures.File) *failure {
 	read := []string{settings, file.Theme}
 	for _, name := range slices.Sorted(maps.Keys(file.Grammars)) {
@@ -100,11 +100,13 @@ func kept(file pictures.File) *failure {
 		read = append(read, picture.Code)
 	}
 	for _, picture := range file.Pictures {
+		// read grows by each picture, so the next ones are held against it too.
 		for _, source := range read {
 			if pictures.Same(picture.File, source) {
 				return &failure{"the picture " + picture.File + " would take the place of " + source, "give the picture another name in " + settings}
 			}
 		}
+		read = append(read, picture.File)
 	}
 	return nil
 }

@@ -142,3 +142,18 @@ func TestDrawKeepsEveryFileItReads(t *testing.T) {
 		})
 	}
 }
+
+func TestTwoPicturesInOnePlaceAreRefused(t *testing.T) {
+	project(t)
+	if err := os.Symlink("assets", "linked"); err != nil {
+		t.Skip("this system makes no links: ", err)
+	}
+	one := `{"file": "assets/a.svg", "title": "A table", "code": "README.md", "language": "small"}`
+	write(t, "rubric.json", strings.Replace(data, one, one+", "+strings.Replace(one, "assets", "linked", 1), 1))
+	for range 2 {
+		if _, errs := run(t, 2, "draw"); !strings.Contains(errs, "linked/a.svg") || !strings.Contains(errs, "assets/a.svg") {
+			t.Fatalf("got %s", errs)
+		}
+		write(t, "assets/a.svg", "")
+	}
+}
