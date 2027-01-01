@@ -15,7 +15,7 @@ const theme = `{"name": "mine", "type": "dark", "colors": {"editor.background": 
 
 func paint(t *testing.T, name string, own Own, code, language string) Page {
 	t.Helper()
-	painter, err := New(name, own)
+	painter, err := New(name, own, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,10 +79,10 @@ func TestPaintKnowsShikisLanguagesAndThemes(t *testing.T) {
 }
 
 func TestAnUnknownNameIsRefused(t *testing.T) {
-	if _, err := New("no-theme", Own{}); err == nil || !strings.Contains(err.Error(), "no-theme") {
+	if _, err := New("no-theme", Own{}, ""); err == nil || !strings.Contains(err.Error(), "no-theme") {
 		t.Errorf("got %v", err)
 	}
-	painter, err := New("one-dark-pro", Own{})
+	painter, err := New("one-dark-pro", Own{}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestABrokenGrammarOrThemeIsRefused(t *testing.T) {
 		"small":     {Grammars: map[string][]byte{"small": []byte("{")}, Theme: []byte(theme)},
 		"mine.json": {Theme: []byte("{")},
 	} {
-		painter, err := New("mine.json", own)
+		painter, err := New("mine.json", own, "")
 		if err == nil {
 			_, err = painter.Paint("table", "small")
 			painter.Close()

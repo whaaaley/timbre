@@ -23,6 +23,7 @@ const theme = `{"name": "mine", "type": "dark", "colors": {"editor.background": 
 
 func project(t *testing.T) {
 	t.Helper()
+	cacheIn(t, t.TempDir())
 	t.Chdir(t.TempDir())
 	for path, body := range map[string]string{
 		"timbre.json": data, "small.tmLanguage.json": grammar, "dark.json": theme,
@@ -30,6 +31,43 @@ func project(t *testing.T) {
 	} {
 		write(t, path, body)
 	}
+}
+
+// cacheIn has each system's own setting for where programs keep what they can make again name this folder.
+func cacheIn(t *testing.T, folder string) {
+	t.Helper()
+	t.Setenv("XDG_CACHE_HOME", folder)
+	t.Setenv("LocalAppData", folder)
+	t.Setenv("HOME", folder)
+}
+
+func TestTheEngineIsKeptForTheNextRun(t *testing.T) {
+	project(t)
+	kept, err := os.UserCacheDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	run(t, 0, "draw")
+	if files, err := os.ReadDir(filepath.Join(kept, "timbre")); err != nil || len(files) == 0 {
+		t.Fatalf("nothing is kept: %v", err)
+	}
+	run(t, 0, "check")
+}
+
+func TestDrawWorksWhereNothingCanBeKept(t *testing.T) {
+	project(t)
+	folder := t.TempDir()
+	cacheIn(t, folder)
+	kept, err := os.UserCacheDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(kept, "timbre"), "a file in the folder's place")
+	run(t, 0, "draw")
+	for _, name := range []string{"XDG_CACHE_HOME", "LocalAppData", "HOME"} {
+		t.Setenv(name, "")
+	}
+	run(t, 0, "check")
 }
 
 func write(t *testing.T, path, body string) {

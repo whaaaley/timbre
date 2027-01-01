@@ -147,8 +147,7 @@ Nobody can select code in a picture, so keep the text in the README too, folded 
 
 ## Performance
 
-A picture of 46 lines takes about 0.2 s on a computer from 2017, most of it to start the engine that reads the grammars.
-Its SVG has 40 KB, since each letter's shape stands in it once and each place of it takes a line.
+The first picture takes about 0.2 s longer than the next ones: timbre makes the engine that reads grammars then, and keeps it in your cache folder, such as `~/.cache/timbre`.
 
 ## Compared with others
 

@@ -39,9 +39,13 @@ type Painter struct {
 }
 
 // New makes a painter for a theme, by the name of one of Shiki's or the path of the project's own.
-func New(theme string, own Own) (*Painter, error) {
+// Making the engine takes longer than all the rest, so it is kept in the cache folder where one is named.
+func New(theme string, own Own, cache string) (*Painter, error) {
 	// A time limit would make a picture depend on how busy the computer is.
-	options := []nuri.Option{nuri.WithFS(full.FS()), nuri.WithPoolSize(1), nuri.WithTimeoutMs(0), nuri.WithMinContrast(0)}
+	options := []nuri.Option{nuri.WithFS(full.FS()), nuri.WithPoolSize(1), nuri.WithTimeoutMs(0), nuri.WithMinContrast(0), nuri.WithRegexInterruption(false)}
+	if cache != "" {
+		options = append(options, nuri.WithCompilationCacheDir(cache))
+	}
 	for _, name := range slices.Sorted(maps.Keys(own.Grammars)) {
 		if err := holds(own.Grammars[name], "scopeName"); err != nil {
 			return nil, fmt.Errorf("the grammar of %s %w", name, err)

@@ -45,6 +45,12 @@ Exit status 2 means that a file could not be read or written, or that `timbre.js
 
 Every path starts at the folder of `timbre.json`, stays in it and goes through no link. A key that isn't listed here is refused.
 
+## What it keeps
+
+The engine that reads grammars is the same in every project, and takes 0.1 to 0.2 s to make.
+Timbre keeps it in `timbre` in the system's cache folder, `~/.cache` on Linux, `~/Library/Caches` on macOS and `%LocalAppData%` on Windows.
+Delete it whenever you like. Where nothing can be written, timbre makes it on each run.
+
 ## A grammar
 
 A [TextMate grammar](https://macromates.com/manual/en/language_grammars) is one JSON file that says which words of a language are keywords, names, texts and so on.

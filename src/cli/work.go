@@ -113,7 +113,7 @@ func every() ([]drawn, *failure) {
 	if problem != nil {
 		return nil, problem
 	}
-	painter, err := colors.New(file.Theme, own)
+	painter, err := colors.New(file.Theme, own, cache())
 	if err != nil {
 		return nil, &failure{err.Error(), "name a theme of Shiki's, or correct the project's own file"}
 	}
