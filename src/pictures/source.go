@@ -2,25 +2,26 @@ package pictures
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
-)
 
-// fence is the first or last line of a code block: its indent, its marks and the word after them.
-var fence = regexp.MustCompile("^( *)(`{3,}|~{3,})[ \t]*([^ \t`]*)[^`]*$")
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/text"
+)
 
 func (p Picture) markdown() bool { return strings.HasSuffix(strings.ToLower(p.Code), ".md") }
 
-// Source gives the code of a picture from the text of its file, without the empty lines around it.
-func (p Picture) Source(text string) (string, error) {
-	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+// Source gives the code of a picture from its file's content, without the empty lines around it.
+func (p Picture) Source(content string) (string, error) {
+	content = strings.ReplaceAll(content, "\r\n", "\n")
 	if p.markdown() {
-		blocks := blocks(lines, p.Language)
-		if len(blocks) < p.Block {
-			return "", fmt.Errorf("%s has %d code blocks in %s, and block %d is asked for", p.Code, len(blocks), p.Language, p.Block)
+		found := blocks([]byte(content), p.Language)
+		if len(found) < p.Block {
+			return "", fmt.Errorf("%s has %d code blocks in %s, and block %d is asked for", p.Code, len(found), p.Language, p.Block)
 		}
-		lines = blocks[p.Block-1]
+		content = found[p.Block-1]
 	}
+	lines := strings.Split(content, "\n")
 	for len(lines) > 0 && strings.TrimSpace(lines[0]) == "" {
 		lines = lines[1:]
 	}
@@ -33,35 +34,23 @@ func (p Picture) Source(text string) (string, error) {
 	return strings.Join(lines, "\n"), nil
 }
 
-// blocks gives the lines of each code block whose first line names the language.
-func blocks(lines []string, language string) [][]string {
-	var found [][]string
-	var indent, marks string
-	wanted := false
-	for _, line := range lines {
-		parts := fence.FindStringSubmatch(line)
-		if marks == "" {
-			if parts != nil {
-				indent, marks, wanted = parts[1], parts[2], parts[3] == language
+// blocks gives the code of each fenced block in the language, in the order a page shows them.
+func blocks(markdown []byte, language string) []string {
+	var found []string
+	var look func(node ast.Node)
+	look = func(node ast.Node) {
+		if block, ok := node.(*ast.FencedCodeBlock); ok && string(block.Language(markdown)) == language {
+			var code strings.Builder
+			for at := range block.Lines().Len() {
+				line := block.Lines().At(at)
+				code.Write(line.Value(markdown))
 			}
-			if marks != "" && wanted {
-				found = append(found, nil)
-			}
-			continue
+			found = append(found, code.String())
 		}
-		if parts != nil && strings.HasPrefix(parts[2], marks) && strings.TrimSpace(line) == parts[2] {
-			marks = ""
-			continue
-		}
-		if wanted {
-			found[len(found)-1] = append(found[len(found)-1], unindent(line, len(indent)))
+		for child := node.FirstChild(); child != nil; child = child.NextSibling() {
+			look(child)
 		}
 	}
+	look(goldmark.DefaultParser().Parse(text.NewReader(markdown)))
 	return found
-}
-
-// unindent takes away as many spaces as the block's first line had.
-func unindent(line string, most int) string {
-	spaces := len(line) - len(strings.TrimLeft(line, " "))
-	return line[min(spaces, most):]
 }

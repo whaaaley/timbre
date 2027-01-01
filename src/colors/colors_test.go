@@ -107,3 +107,14 @@ func TestABrokenGrammarOrThemeIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestTheProjectsGrammarGoesBeforeShikis(t *testing.T) {
+	for _, language := range []string{"js", "javascript", "go"} {
+		for _, scope := range []string{"source.small", "source.js", "source.go"} {
+			own := Own{Grammars: map[string][]byte{language: []byte(strings.ReplaceAll(grammar, "source.small", scope))}, Theme: []byte(theme)}
+			if got := colorOf(t, paint(t, "mine.json", own, "table User", language), "table"); !strings.EqualFold(got, "#ff0000") {
+				t.Errorf("%s as %s: got %s", language, scope, got)
+			}
+		}
+	}
+}

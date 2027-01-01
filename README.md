@@ -199,6 +199,7 @@ Each push to `main` runs `.github/workflows/release.yaml`, which releases rubric
 Rubric is written in Go with these dependencies:
 
 - `github.com/frostybee/nuri`, a Go version of Shiki, reads grammars and themes, and brings Shiki's own.
+- `github.com/yuin/goldmark` finds the code blocks of a `.md` file.
 - `golang.org/x/image` reads the outlines of the font.
 
 Files that end in `_edge.go` reach outside the program, and no other does. `gofmt` formats the code and `go vet` checks it.

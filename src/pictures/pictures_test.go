@@ -99,3 +99,25 @@ func TestSourceSaysWhichBlockIsMissing(t *testing.T) {
 		t.Fatal("an empty file has no code to draw")
 	}
 }
+
+func TestSourceReadsMarkdownAsAPageShowsIt(t *testing.T) {
+	first := Picture{Code: "README.md", Language: "small", Block: 1}
+	for name, text := range map[string]string{
+		"an indented example":  "Write it so:\n\n    ```small\n    not this\n    ```\n\n```small\none\n  two\n```\n",
+		"a list":               "1. First\n\n    ```small\n    one\n      two\n    ```\n",
+		"a quote":              "> ```small\n> one\n>   two\n> ```\n",
+		"a comment":            "<!--\n```small\nnot this\n```\n-->\n\n```small\none\n  two\n```\n",
+		"a fold":               "<details>\n<summary>Text</summary>\n\n```small\none\n  two\n```\n\n</details>\n",
+		"no end":               "```small\none\n  two\n",
+		"line ends of Windows": "```small\r\none\r\n  two\r\n```\r\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := source(t, first, text); got != "one\n  two" {
+				t.Fatalf("got %q", got)
+			}
+		})
+	}
+	if got := source(t, first, "```small\n\tone\n\n\t\ttwo\n```\n"); got != "\tone\n\n\t\ttwo" {
+		t.Fatalf("got %q", got)
+	}
+}

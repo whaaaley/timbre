@@ -28,10 +28,14 @@ type Own struct {
 	Theme    []byte
 }
 
+// ours stands before the name of a project's own grammar, since Shiki reads some names, such as js, as another.
+const ours = "the project's "
+
 // Painter holds one theme and every grammar.
 type Painter struct {
 	shiki *nuri.Highlighter
 	theme string
+	own   map[string][]byte
 }
 
 // New makes a painter for a theme, by the name of one of Shiki's or the path of the project's own.
@@ -42,7 +46,7 @@ func New(theme string, own Own) (*Painter, error) {
 		if err := holds(own.Grammars[name], "scopeName"); err != nil {
 			return nil, fmt.Errorf("the grammar of %s %w", name, err)
 		}
-		options = append(options, nuri.WithGrammar(name, own.Grammars[name]))
+		options = append(options, nuri.WithGrammar(ours+name, own.Grammars[name]))
 	}
 	if own.Theme != nil {
 		if err := holds(own.Theme, "tokenColors", "settings"); err != nil {
@@ -54,7 +58,7 @@ func New(theme string, own Own) (*Painter, error) {
 	if err != nil {
 		return nil, fmt.Errorf("a grammar or the theme can't be used: %w", err)
 	}
-	painter := &Painter{shiki, theme}
+	painter := &Painter{shiki, theme, own.Grammars}
 	_, err = shiki.GetThemeColors(theme)
 	if errors.Is(err, nuri.ErrThemeNotFound) {
 		painter.Close()
@@ -86,7 +90,11 @@ func (p *Painter) Close() { _ = p.shiki.Close(context.Background()) }
 
 // Paint colors some code.
 func (p *Painter) Paint(code, language string) (Page, error) {
-	got, err := p.shiki.CodeToTokens(context.Background(), code, nuri.CodeToTokensOptions{Lang: language, Theme: p.theme})
+	name := language
+	if _, ok := p.own[language]; ok {
+		name = ours + language
+	}
+	got, err := p.shiki.CodeToTokens(context.Background(), code, nuri.CodeToTokensOptions{Lang: name, Theme: p.theme})
 	if err != nil {
 		return Page{}, fmt.Errorf("the grammar of %s can't be used: %w", language, err)
 	}

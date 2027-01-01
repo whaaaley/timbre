@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	github.com/frostybee/nuri v1.2.0
+	github.com/yuin/goldmark v1.8.8
 	golang.org/x/image v0.49.0
 )
 
