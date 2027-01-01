@@ -2,20 +2,29 @@ package pictures
 
 import (
 	"errors"
-	"io/fs"
+	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
 // ReadFile gives a file's bytes.
 func ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
 
-// WriteFile writes a picture into a folder that is there. The old one goes first, so a second name of it keeps what it holds.
+// WriteFile writes a picture beside its place and then moves it there, so a failure leaves what was there as it was.
 func WriteFile(path, picture string) error {
-	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	fresh, err := os.CreateTemp(filepath.Dir(path), ".rubric-*")
+	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, []byte(picture), 0o644)
+	_, err = fresh.WriteString(picture)
+	if err = errors.Join(err, fresh.Chmod(0o644), fresh.Close()); err == nil {
+		err = os.Rename(fresh.Name(), path)
+	}
+	if err != nil {
+		return errors.Join(fmt.Errorf("%s can't be written: %w", path, err), os.Remove(fresh.Name()))
+	}
+	return nil
 }
 
 // Link gives the first part of a path that is a link, or nothing.

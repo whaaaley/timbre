@@ -157,3 +157,19 @@ func TestDrawLeavesAnotherNameOfTheSameFileAlone(t *testing.T) {
 	}
 	run(t, 0, "check")
 }
+
+func TestDrawLeavesAFolderInAPicturesPlace(t *testing.T) {
+	project(t)
+	if err := os.Mkdir("assets/a.svg", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, errs := run(t, 2, "draw"); !strings.Contains(errs, "assets/a.svg") {
+		t.Fatalf("got %s", errs)
+	}
+	if info, err := os.Stat("assets/a.svg"); err != nil || !info.IsDir() {
+		t.Fatalf("the folder is gone: %v", err)
+	}
+	if left, _ := os.ReadDir("assets"); len(left) != 2 {
+		t.Fatalf("something was left behind: %v", left)
+	}
+}
