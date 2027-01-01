@@ -1,18 +1,19 @@
 package cli
 
 import (
+	"cmp"
 	"errors"
 	"io/fs"
 	"maps"
 	"slices"
 	"strings"
 
-	"github.com/whaaaley/rubric/src/colors"
-	drawing "github.com/whaaaley/rubric/src/draw"
-	"github.com/whaaaley/rubric/src/pictures"
+	"github.com/whaaaley/timbre/src/colors"
+	drawing "github.com/whaaaley/timbre/src/draw"
+	"github.com/whaaaley/timbre/src/pictures"
 )
 
-const settings = "rubric.json"
+const settings = "timbre.json"
 
 // drawn is one picture as its code draws it now.
 type drawn struct{ file, svg string }
@@ -49,7 +50,7 @@ func check() (int, *failure) {
 		}
 	}
 	if old != nil {
-		return 1, &failure{strings.Join(old, "\nrubric: "), "run rubric draw"}
+		return 1, &failure{strings.Join(old, "\ntimbre: "), "run timbre draw"}
 	}
 	return 0, nil
 }
@@ -83,7 +84,7 @@ func every() ([]drawn, *failure) {
 	defer painter.Close()
 	var all []drawn
 	for _, picture := range file.Pictures {
-		svg, problem := one(painter, picture)
+		svg, problem := one(painter, picture, file.Background)
 		if problem != nil {
 			return nil, problem
 		}
@@ -113,7 +114,7 @@ func brought(file pictures.File) (colors.Own, *failure) {
 	return own, nil
 }
 
-func one(painter *colors.Painter, picture pictures.Picture) (string, *failure) {
+func one(painter *colors.Painter, picture pictures.Picture, background string) (string, *failure) {
 	text, err := pictures.ReadFile(picture.Code)
 	if err != nil {
 		return "", &failure{err.Error(), "correct the path of code in " + settings}
@@ -126,6 +127,7 @@ func one(painter *colors.Painter, picture pictures.Picture) (string, *failure) {
 	if err != nil {
 		return "", &failure{picture.File + ": " + err.Error(), "name a language of Shiki's, or correct its grammar under grammars in " + settings}
 	}
+	page.Background = cmp.Or(background, page.Background)
 	svg, err := drawing.SVG(picture.Title, page)
 	if err != nil {
 		return "", &failure{picture.File + ": " + err.Error(), "take that letter out of the code"}

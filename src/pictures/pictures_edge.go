@@ -13,7 +13,7 @@ func ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
 
 // WriteFile writes a picture beside its place and then moves it there, so a failure leaves what was there as it was.
 func WriteFile(path, picture string) error {
-	fresh, err := os.CreateTemp(filepath.Dir(path), ".rubric-*")
+	fresh, err := os.CreateTemp(filepath.Dir(path), ".timbre-*")
 	if err != nil {
 		return err
 	}

@@ -1,9 +1,8 @@
-// Package pictures reads rubric.json, and takes a picture's code out of the file that holds it.
+// Package pictures reads timbre.json, and takes a picture's code out of the file that holds it.
 package pictures
 
 import (
 	"bytes"
-	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,14 +12,21 @@ import (
 	"strings"
 )
 
-const defaultTheme = "one-dark-pro"
+// What a picture looks like where no theme is named. The background is darker than the theme's own.
+const (
+	defaultTheme      = "one-dark-pro"
+	defaultBackground = "#181c20"
+)
 
-// File is what rubric.json holds.
+// File is what timbre.json holds.
 type File struct {
 	Version  int               `json:"version"`
 	Theme    string            `json:"theme"`
 	Grammars map[string]string `json:"grammars"`
 	Pictures []Picture         `json:"pictures"`
+
+	// Background takes the place of the theme's own where it is not empty.
+	Background string `json:"-"`
 }
 
 // Picture is one SVG and the code it shows.
@@ -32,7 +38,7 @@ type Picture struct {
 	Language string `json:"language"`
 }
 
-// Parse reads rubric.json and refuses what can't be drawn. Each error says what is wrong.
+// Parse reads timbre.json and refuses what can't be drawn. Each error says what is wrong.
 func Parse(data []byte) (File, error) {
 	var file File
 	reader := json.NewDecoder(bytes.NewReader(data))
@@ -46,7 +52,9 @@ func Parse(data []byte) (File, error) {
 	if file.Version != 1 {
 		return File{}, fmt.Errorf("version is %d, and has to be 1", file.Version)
 	}
-	file.Theme = cmp.Or(file.Theme, defaultTheme)
+	if file.Theme == "" {
+		file.Theme, file.Background = defaultTheme, defaultBackground
+	}
 	if file.OwnTheme() && !portable(file.Theme) {
 		return File{}, outside("theme", file.Theme)
 	}

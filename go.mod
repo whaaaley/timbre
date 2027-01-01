@@ -1,4 +1,4 @@
-module github.com/whaaaley/rubric
+module github.com/whaaaley/timbre
 
 go 1.27.4
 

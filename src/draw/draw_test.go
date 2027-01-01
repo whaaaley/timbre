@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/whaaaley/rubric/src/colors"
+	"github.com/whaaaley/timbre/src/colors"
 )
 
 var page = colors.Page{Background: "#101010", Lines: [][]colors.Piece{

@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/whaaaley/rubric/src/cli"
+	"github.com/whaaaley/timbre/src/cli"
 )
 
 func main() {

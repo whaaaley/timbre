@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/whaaaley/rubric/src/colors"
-	"github.com/whaaaley/rubric/src/letters"
+	"github.com/whaaaley/timbre/src/colors"
+	"github.com/whaaaley/timbre/src/letters"
 )
 
 // Every length but size is in the font's units, so each letter stands at a whole number.

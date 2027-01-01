@@ -24,7 +24,7 @@ func project(t *testing.T) {
 	t.Helper()
 	t.Chdir(t.TempDir())
 	for path, body := range map[string]string{
-		"rubric.json": data, "small.tmLanguage.json": grammar, "dark.json": theme,
+		"timbre.json": data, "small.tmLanguage.json": grammar, "dark.json": theme,
 		"README.md": "# A\n\n```small\ntable User\n```\n", "assets/.keep": "",
 	} {
 		write(t, path, body)
@@ -62,7 +62,7 @@ func TestDrawThenCheck(t *testing.T) {
 	}
 	run(t, 0, "check")
 	write(t, "README.md", "```small\ntable Note\n```\n")
-	if out, errs := run(t, 1, "check"); !strings.Contains(out+errs, "assets/a.svg") || !strings.Contains(out+errs, "rubric draw") {
+	if out, errs := run(t, 1, "check"); !strings.Contains(out+errs, "assets/a.svg") || !strings.Contains(out+errs, "timbre draw") {
 		t.Fatalf("got %s%s", out, errs)
 	}
 	after, _ := os.ReadFile("assets/a.svg")
@@ -81,7 +81,7 @@ func TestCheckTakesAPictureWithWindowsLineEnds(t *testing.T) {
 
 func TestDrawWritesNothingWhenOnePictureFails(t *testing.T) {
 	project(t)
-	write(t, "rubric.json", strings.Replace(data, `"language": "small"}`, `"language": "small"}, {"file": "b.svg", "title": "B", "code": "none.go", "language": "go"}`, 1))
+	write(t, "timbre.json", strings.Replace(data, `"language": "small"}`, `"language": "small"}, {"file": "b.svg", "title": "B", "code": "none.go", "language": "go"}`, 1))
 	if _, errs := run(t, 2, "draw"); !strings.Contains(errs, "none.go") || !strings.Contains(errs, "next: ") {
 		t.Fatalf("got %s", errs)
 	}
@@ -91,7 +91,7 @@ func TestDrawWritesNothingWhenOnePictureFails(t *testing.T) {
 }
 
 func TestAMissingFileIsNamed(t *testing.T) {
-	for _, missing := range []string{"rubric.json", "small.tmLanguage.json", "dark.json", "README.md"} {
+	for _, missing := range []string{"timbre.json", "small.tmLanguage.json", "dark.json", "README.md"} {
 		t.Run(missing, func(t *testing.T) {
 			project(t)
 			if err := os.Remove(missing); err != nil {
@@ -105,7 +105,7 @@ func TestAMissingFileIsNamed(t *testing.T) {
 }
 
 func TestTheOtherCommands(t *testing.T) {
-	if out, _ := run(t, 0, "--version"); !strings.HasPrefix(out, "rubric ") {
+	if out, _ := run(t, 0, "--version"); !strings.HasPrefix(out, "timbre ") {
 		t.Errorf("got %q", out)
 	}
 	if out, _ := run(t, 0, "help"); !strings.Contains(out, "SYNOPSIS") {
@@ -132,7 +132,7 @@ func TestNoPathGoesThroughALink(t *testing.T) {
 			if err := os.Symlink(outside, c.link); err != nil {
 				t.Skip("this system makes no links: ", err)
 			}
-			write(t, "rubric.json", strings.Replace(data, c.from, c.to, 1))
+			write(t, "timbre.json", strings.Replace(data, c.from, c.to, 1))
 			for _, command := range []string{"draw", "check"} {
 				if _, errs := run(t, 2, command); !strings.Contains(errs, c.link+" is a link") {
 					t.Fatalf("got %s", errs)
@@ -171,5 +171,16 @@ func TestDrawLeavesAFolderInAPicturesPlace(t *testing.T) {
 	}
 	if left, _ := os.ReadDir("assets"); len(left) != 2 {
 		t.Fatalf("something was left behind: %v", left)
+	}
+}
+
+func TestWithoutAThemeTheBackgroundIsTimbresOwn(t *testing.T) {
+	project(t)
+	for theme, want := range map[string]string{"": `fill="#181c20"`, `"theme": "one-dark-pro",`: `fill="#282c34"`, `"theme": "dark.json",`: `fill="#101010"`} {
+		write(t, "timbre.json", strings.Replace(data, `"theme": "dark.json",`, theme, 1))
+		run(t, 0, "draw")
+		if picture, _ := os.ReadFile("assets/a.svg"); !strings.Contains(strings.ToLower(string(picture)), want) {
+			t.Errorf("%q: want %s in %.700s", theme, want, picture)
+		}
 	}
 }

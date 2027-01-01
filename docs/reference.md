@@ -1,24 +1,24 @@
 # Reference
 
-Rubric draws code in color as an SVG, for a page that can't color the language itself, such as a README on GitHub.
+Timbre draws code in color as an SVG, for a page that can't color the language itself, such as a README on GitHub.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `rubric draw` | writes every picture that `rubric.json` in the current folder names |
-| `rubric check` | writes nothing, and exits 1 when a picture is not what its code draws |
-| `rubric --version`, `-v` | prints the version |
-| `rubric help`, `--help` | prints the usage page |
+| `timbre draw` | writes every picture that `timbre.json` in the current folder names |
+| `timbre check` | writes nothing, and exits 1 when a picture is not what its code draws |
+| `timbre --version`, `-v` | prints the version |
+| `timbre help`, `--help` | prints the usage page |
 
-Exit status 2 means that a file could not be read or written, or that `rubric.json` is wrong. The reason is on stderr, with what to do about it.
+Exit status 2 means that a file could not be read or written, or that `timbre.json` is wrong. The reason is on stderr, with what to do about it.
 
-## rubric.json
+## timbre.json
 
 ```json
 {
   "version": 1,
-  "theme": "one-dark-pro",
+  "theme": "github-dark",
   "grammars": { "roleplay": "grammars/roleplay.tmLanguage.json" },
   "pictures": [
     {
@@ -34,8 +34,8 @@ Exit status 2 means that a file could not be read or written, or that `rubric.js
 | Key | What it holds |
 | --- | --- |
 | `version` | 1 |
-| `theme` | the name of a theme that comes with Shiki, or the path of a VS Code theme that ends in `.json`, without comments in it. Without it, `one-dark-pro` |
-| `grammars` | the project's own languages: a name, and the path of its TextMate grammar. One with the name of a language rubric knows takes its place |
+| `theme` | the name of a theme that comes with Shiki, or the path of a VS Code theme that ends in `.json`, without comments in it. Without it, `one-dark-pro` on a darker background, `#181c20` |
+| `grammars` | the project's own languages: a name, and the path of its TextMate grammar. One with the name of a language timbre knows takes its place |
 | `pictures` | one entry for each SVG |
 | `file` | where the SVG goes, in a folder that exists |
 | `title` | what a screen reader says, and what shows when a mouse rests on the picture |
@@ -43,13 +43,13 @@ Exit status 2 means that a file could not be read or written, or that `rubric.js
 | `block` | for a `.md` file, which of the blocks in `language` it is, from 1 |
 | `language` | a name from `grammars`, or a language that comes with Shiki, such as `go` |
 
-Every path starts at the folder of `rubric.json`, stays in it and goes through no link. A key that isn't listed here is refused.
+Every path starts at the folder of `timbre.json`, stays in it and goes through no link. A key that isn't listed here is refused.
 
 ## A grammar
 
 A [TextMate grammar](https://macromates.com/manual/en/language_grammars) is one JSON file that says which words of a language are keywords, names, texts and so on.
 Shiki, VS Code and GitHub read the same file, so a language needs only one.
-Rubric knows no language by itself: those it comes with are Shiki's grammars, and a project's own stands in the project.
+Timbre knows no language by itself: those it comes with are Shiki's grammars, and a project's own stands in the project.
 
 ## The look
 
@@ -57,7 +57,7 @@ The letters are JetBrains Mono, drawn as shapes. An SVG in a README can't load a
 
 No two letters are joined: `==` and `!=` stay two signs each.
 
-The code stands on the theme's own background, so one picture reads on a light and on a dark page.
+The code stands on the background of the theme you name, so one picture reads on a light and on a dark page.
 
 A picture is as wide as its longest line, and gets smaller on a narrower page. Lines of up to 45 characters stay large enough on a phone.
 
@@ -82,4 +82,4 @@ table Note
 </details>
 ````
 
-With `code` set to `README.md`, the picture is drawn from that very block, and `rubric check` in the project's checks keeps the two alike.
+With `code` set to `README.md`, the picture is drawn from that very block, and `timbre check` in the project's checks keeps the two alike.

@@ -18,15 +18,15 @@ why = "A new project starts at the newest release of each tool, and motto moves 
 verdict = "project"
 behavior = "which released version of the tool checks or releases the project"
 
-[[files.".github/workflows/check.yaml".2b55eb1131f7]]
-why = "The comment names the project the checks belong to."
-verdict = "project"
-behavior = "none, the comment names this project"
-
 [[files.".github/workflows/check.yaml".7dfcb2e0a505]]
 why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
 verdict = "project"
 behavior = "which released version of the tool checks or releases the project"
+
+[[files.".github/workflows/check.yaml".a09e8bbe9f92]]
+why = "The comment names the project the checks belong to."
+verdict = "project"
+behavior = "none, the comment names this project"
 [files.".github/workflows/release.yaml"]
 
 [[files.".github/workflows/release.yaml".59f758615920]]
@@ -47,12 +47,12 @@ verdict = "project"
 behavior = "which files only the maintainer may approve changes to"
 [files."scripts/check"]
 
-[[files."scripts/check".bb26858877e6]]
+[[files."scripts/check".9fabaf8fe29c]]
 why = "The comment names the project the checks belong to."
 verdict = "project"
 behavior = "none, the comment names this project"
 
-[[files."scripts/check".d9d79d2916e9]]
-why = "Rubric has no chart, and its own picture is drawn from rubric.json."
+[[files."scripts/check".a3e5d3796737]]
+why = "The comment names the project the checks belong to."
 verdict = "project"
-behavior = "the picture in the README shows its code"
+behavior = "none, the comment names this project"

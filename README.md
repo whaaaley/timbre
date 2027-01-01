@@ -1,8 +1,8 @@
-<h1 align="center">rubric</h1>
+<h1 align="center">timbre</h1>
 
 <p align="center">
-  <a href="https://github.com/whaaaley/rubric/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/rubric/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
-  <a href="https://pkg.go.dev/github.com/whaaaley/rubric"><img src="https://pkg.go.dev/badge/github.com/whaaaley/rubric.svg" alt="Go Reference"></a>
+  <a href="https://github.com/whaaaley/timbre/actions/workflows/release.yaml"><img src="https://github.com/whaaaley/timbre/actions/workflows/release.yaml/badge.svg" alt="Release"></a>
+  <a href="https://pkg.go.dev/github.com/whaaaley/timbre"><img src="https://pkg.go.dev/badge/github.com/whaaaley/timbre.svg" alt="Go Reference"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-blue" alt="License: MIT"></a>
 </p>
 
@@ -10,7 +10,7 @@
 
 GitHub colors the code in a README, but only in the languages it knows. Code in a new language, or one of your own, stays gray.
 
-Rubric draws such code as an SVG. You bring the grammar of the language, and a check fails while a picture shows old code.
+Timbre draws such code as an SVG. You bring the grammar of the language, and a check fails while a picture shows old code.
 
 <img src="assets/example.svg" alt="A bread recipe in a made-up language, in color">
 
@@ -23,15 +23,15 @@ This language is made up. [Its grammar](examples/recipe.tmLanguage.json) is five
 With [Go](https://go.dev/dl/) 1.21 or later, run:
 
 ```sh
-go install github.com/whaaaley/rubric@latest
-rubric --version
+go install github.com/whaaaley/timbre@latest
+timbre --version
 ```
 
 If the second line says `command not found`, add Go's bin folder, usually `~/go/bin`, to your `PATH`.
 
 ### First run
 
-In an empty folder, save this as `rubric.json`:
+In an empty folder, save this as `timbre.json`:
 
 ```json
 {
@@ -53,7 +53,7 @@ func main() { println("hello") }
 Then draw it, and open `hello.svg` in a browser:
 
 ```sh
-rubric draw
+timbre draw
 ```
 
 For a language of your own, add its grammar: `"grammars": { "recipe": "recipe.tmLanguage.json" }`.
@@ -62,38 +62,38 @@ For a language of your own, add its grammar: `"grammars": { "recipe": "recipe.tm
 
 GitHub takes a language in once many projects use it, and until then its code has no color there.
 A README can't color it by itself either: GitHub removes styles and scripts, and shows an SVG as a picture, which can load no font.
-So rubric draws each letter as a shape, and the picture looks the same everywhere.
+So timbre draws each letter as a shape, and the picture looks the same everywhere.
 
-A rubric is a word written in red in an old book, so that a reader finds it.
+Timbre is the color of a sound: what tells a flute from a violin on the same note.
 
 ## Usage
 
-`rubric help` prints this page, and `rubric --help` prints the same.
+`timbre help` prints this page, and `timbre --help` prints the same.
 
 ```
 NAME
-    rubric - draws code in color as an SVG
+    timbre - draws code in color as an SVG
 
 SYNOPSIS
-    rubric draw
-    rubric check
-    rubric --version
-    rubric help
+    timbre draw
+    timbre check
+    timbre --version
+    timbre help
 
 DESCRIPTION
-    draw writes every SVG that rubric.json in the current folder
+    draw writes every SVG that timbre.json in the current folder
     names. The same code gives the same picture on every computer.
 
     check writes nothing. It fails when an SVG is not what its code
     draws.
 
     A language is a TextMate grammar, the kind of file that Shiki and
-    VS Code read. Rubric comes with Shiki's, and takes the project's
+    VS Code read. Timbre comes with Shiki's, and takes the project's
     own.
 
 OPTIONS
     --version, -v
-        Print the version rubric was built at, such as v0.1.4, or
+        Print the version timbre was built at, such as v0.1.4, or
         (devel) for a build outside a release.
 
     help, --help
@@ -105,18 +105,18 @@ EXIT STATUS
     2    a file could not be read or written, for the reason on stderr
 
 FILES
-    rubric.json
+    timbre.json
         The pictures: file, title, code and language, and the theme
         and grammars they are drawn with.
 ```
 
 ## What it does
 
-**Any language.** A language is a [TextMate grammar](https://macromates.com/manual/en/language_grammars), the file that Shiki and VS Code read too. Rubric brings Shiki's grammars and takes yours.
+**Any language.** A language is a [TextMate grammar](https://macromates.com/manual/en/language_grammars), the file that Shiki and VS Code read too. Timbre brings Shiki's grammars and takes yours.
 
 **Code from where it stands.** `code` names a source file, or a `.md` file whose code block is drawn, so nobody keeps a second copy.
 
-**No old pictures.** `rubric check` draws again without writing, and fails when a picture differs.
+**No old pictures.** `timbre check` draws again without writing, and fails when a picture differs.
 
 **Any theme.** `theme` names one of Shiki's or a VS Code theme of your own, and its background comes with it, so one picture suits a light and a dark page.
 
@@ -134,7 +134,7 @@ Its SVG has 40 KB, since each letter's shape stands in it once and each place of
 [Freeze](https://github.com/charmbracelet/freeze) draws code as a picture too, for a post or a slide:
 
 ```
-                                Rubric              Freeze
+                                Timbre              Freeze
 A language of your own          yes, by a grammar   no
 Takes a code block of a README  yes                 no
 Finds a picture that is old     yes                 no
@@ -148,10 +148,10 @@ Choose Freeze for one good-looking picture of code in a known language.
 
 ```
 main.go                entry point
-rubric.json            the picture at the top
+timbre.json            the picture at the top
 src/
   cli/                 the command, its usage page and its exit codes
-  pictures/            the form of rubric.json, and the code of each picture
+  pictures/            the form of timbre.json, and the code of each picture
   colors/              the color of each part of the code
   letters/             JetBrains Mono, with its license, and the shape of each letter
   draw/                code in color as an SVG
@@ -161,10 +161,10 @@ examples/              a made-up language: its grammar, and a recipe in it
 SKILL.md               rules for coding agents that change a picture
 AGENTS.md              links to this README, for coding agents
 CLAUDE.md              links to this README, for Claude Code
-.canon/                rubric's rules, checked by canon
+.canon/                timbre's rules, checked by canon
 .canon-shared/         the canon rules shared word for word with the sibling projects
 .hooks/                the maintainer's Git hooks
-.parity/               which files rubric keeps in step with its sibling projects
+.parity/               which files timbre keeps in step with its sibling projects
 .gitattributes         checks every text file out with LF line endings, on every platform
 assets/
   example.svg          the picture at the top
@@ -192,11 +192,11 @@ A GitHub page passes with a description of 115 to 140 characters, a website, at 
 
 ## Releases
 
-Each push to `main` runs `.github/workflows/release.yaml`, which releases rubric with [cadence](https://github.com/whaaaley/cadence), at the version the workflow pins, once the checks pass.
+Each push to `main` runs `.github/workflows/release.yaml`, which releases timbre with [cadence](https://github.com/whaaaley/cadence), at the version the workflow pins, once the checks pass.
 
 ## Code style
 
-Rubric is written in Go with these dependencies:
+Timbre is written in Go with these dependencies:
 
 - `github.com/frostybee/nuri`, a Go version of Shiki, reads grammars and themes, and brings Shiki's own.
 - `github.com/yuin/goldmark` finds the code blocks of a `.md` file.
@@ -217,10 +217,10 @@ These were left out on purpose:
 ### The language isn't known
 
 ```
-rubric: hello.svg: no grammar is called "recipe"
+timbre: hello.svg: no grammar is called "recipe"
 ```
 
-**Why:** Neither Shiki nor your `rubric.json` has a grammar with that name.
+**Why:** Neither Shiki nor your `timbre.json` has a grammar with that name.
 
 **Fix:** Add it under `grammars`:
 
@@ -231,7 +231,7 @@ rubric: hello.svg: no grammar is called "recipe"
 ### The code has an emoji
 
 ```
-rubric: hello.svg: line 1: JetBrains Mono has no letter '😀', U+1F600
+timbre: hello.svg: line 1: JetBrains Mono has no letter '😀', U+1F600
 ```
 
 **Why:** Every letter is drawn from that font, which has no emoji.
@@ -240,5 +240,5 @@ rubric: hello.svg: line 1: JetBrains Mono has no letter '😀', U+1F600
 
 ## License
 
-Rubric is released under the [MIT license](LICENSE).
+Timbre is released under the [MIT license](LICENSE).
 JetBrains Mono in `src/letters` has its own, the [SIL Open Font License](src/letters/JetBrainsMono-OFL.txt).

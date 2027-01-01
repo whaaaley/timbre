@@ -71,7 +71,7 @@ jobs:
           GOBIN="$RUNNER_TEMP" go install github.com/whaaaley/canon@v0.11.5
           PATH="$RUNNER_TEMP:$PATH" scripts/check decisions
 
-  # Rubric builds and runs on Linux, macOS and Windows, so vet and the tests run on each.
+  # Timbre builds and runs on Linux, macOS and Windows, so vet and the tests run on each.
   test:
     name: Test (${{ matrix.os }})
     strategy:
