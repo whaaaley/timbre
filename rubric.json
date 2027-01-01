@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "grammars": { "recipe": "examples/recipe.tmLanguage.json" },
+  "pictures": [
+    { "file": "assets/example.svg", "title": "A bread recipe in a made-up language, in color", "code": "examples/bread.recipe", "language": "recipe" }
+  ]
+}

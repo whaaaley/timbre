@@ -1,0 +1,19 @@
+version = 1
+include = [
+  ".parity/_shared.toml",
+  ".hooks/**",
+  "countersign.toml",
+  ".canon/scripts.toml",
+  ".canon/docs.toml",
+  ".canon-shared/**",
+  "scripts/**",
+  "docs/**",
+  ".gitattributes",
+  ".gitignore",
+  "AGENTS.md",
+  "CLAUDE.md",
+  ".github/workflows/release.yaml",
+  ".github/workflows/check.yaml",
+  "LICENSE",
+]
+secrets = [".env", ".env.*", ".dev.vars", ".dev.vars.*", "!*.example"]

@@ -1,0 +1,11 @@
+{
+  "name": "recipe",
+  "scopeName": "source.recipe",
+  "patterns": [
+    { "match": "#.*$", "name": "comment.line.number-sign.recipe" },
+    { "match": "\"[^\"]*\"", "name": "string.quoted.double.recipe" },
+    { "match": "\\b(recipe|for|take|at)\\b", "name": "keyword.control.recipe" },
+    { "match": "\\b(mix|rest|bake)\\b", "name": "entity.name.function.recipe" },
+    { "match": "\\b(\\d+)( (?:g|ml|h|min|C))?\\b", "captures": { "1": { "name": "constant.numeric.recipe" }, "2": { "name": "entity.name.type.recipe" } } }
+  ]
+}

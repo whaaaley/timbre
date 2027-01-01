@@ -1,0 +1,34 @@
+version = 4
+
+# Docs, shared word for word across sibling repositories
+
+[patterns.readme-sections]
+regex = '(?s)\n## Quick start\n.*\n### Install\n.*\n### First run\n.*\n## Background\n.*\n## Usage\n.*\n## What it does\n.*\n## Performance\n.*\n## Compared with others\n.*\n## Project structure\n.*\n## Testing instructions\n.*\n## Releases\n.*\n## Code style\n.*\n## Unsupported\n.*\n## Common issues\n.*\n## License\n'
+hits = ["\n## Quick start\n\n### Install\n\n### First run\n\n## Background\n\n## Usage\n\n## What it does\n\n## Performance\n\n## Compared with others\n\n## Project structure\n\n## Testing instructions\n\n## Releases\n\n## Code style\n\n## Unsupported\n\n## Common issues\n\n## License\n"]
+misses = ["\n## Quick start\n\n### Install\n\n### First run\n\n## Background\n\n## Usage\n\n## What it does\n\n## Performance\n\n## Compared with others\n\n## Project structure\n\n## Testing instructions\n\n## Code style\n\n## Releases\n\n## Unsupported\n\n## Common issues\n\n## License\n"]
+
+[[rule]]
+title = "README.md holds the shared sections"
+paths = ["README.md"]
+claims = [{ op = "matches", pattern = "readme-sections" }]
+why = """
+Every sibling repository's README has these sections in the same order, so a reader who knows one finds each part in the same place in the next: how to install and use it, why it exists, what it does, how fast it is, what else does the job, and how to work on it.
+"""
+
+[[rule]]
+title = "docs holds only markdown, one level deep"
+paths = ["docs/**", "!docs/*.md"]
+kind = "file"
+forbidden = true
+why = """
+Only README.md and SKILL.md sit at the root in capitals, where GitHub and agents look for them; every other document lives flat in docs/, so the root stays short.
+"""
+
+[[rule]]
+title = "docs names are lowercase"
+paths = ["docs/{name:matches([A-Z])}.md"]
+kind = "file"
+forbidden = true
+why = """
+Only README.md and SKILL.md are written in capitals, at the root where GitHub and agents look for them, so a capitalized name in docs/ is a document that belongs at the root or a name to fix.
+"""

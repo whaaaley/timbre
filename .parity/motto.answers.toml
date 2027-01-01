@@ -1,0 +1,58 @@
+[files]
+[files.".canon-shared/owner.toml"]
+
+[[files.".canon-shared/owner.toml".file]]
+why = "owner.toml leaves every public project; standards checks for the name itself."
+verdict = "project"
+behavior = "which shared rule files the project holds"
+[files.".canon/scripts.toml"]
+
+[[files.".canon/scripts.toml".3d0798663095]]
+why = "No script here ends in .sh, and the one script is checked by its path."
+verdict = "project"
+behavior = "which files the shell rule reads"
+[files.".github/workflows/check.yaml"]
+
+[[files.".github/workflows/check.yaml".2b420c5c14df]]
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
+verdict = "project"
+behavior = "which released version of the tool checks or releases the project"
+
+[[files.".github/workflows/check.yaml".2b55eb1131f7]]
+why = "The comment names the project the checks belong to."
+verdict = "project"
+behavior = "none, the comment names this project"
+
+[[files.".github/workflows/check.yaml".7dfcb2e0a505]]
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
+verdict = "project"
+behavior = "which released version of the tool checks or releases the project"
+[files.".github/workflows/release.yaml"]
+
+[[files.".github/workflows/release.yaml".59f758615920]]
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
+verdict = "project"
+behavior = "which released version of the tool checks or releases the project"
+[files.".hooks/commit-msg"]
+
+[[files.".hooks/commit-msg".93780c3a1cf2]]
+why = "A new project starts at the newest release of each tool, and motto moves its pins with its own next release."
+verdict = "project"
+behavior = "which released version of the tool checks or releases the project"
+[files."countersign.toml"]
+
+[[files."countersign.toml".file]]
+why = "The maintainer keeps lock lists out of new projects, December 31."
+verdict = "project"
+behavior = "which files only the maintainer may approve changes to"
+[files."scripts/check"]
+
+[[files."scripts/check".bb26858877e6]]
+why = "The comment names the project the checks belong to."
+verdict = "project"
+behavior = "none, the comment names this project"
+
+[[files."scripts/check".d9d79d2916e9]]
+why = "Rubric has no chart, and its own picture is drawn from rubric.json."
+verdict = "project"
+behavior = "the picture in the README shows its code"

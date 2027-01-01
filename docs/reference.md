@@ -1,0 +1,85 @@
+# Reference
+
+Rubric draws code in color as an SVG, for a page that can't color the language itself, such as a README on GitHub.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `rubric draw` | writes every picture that `rubric.json` in the current folder names |
+| `rubric check` | writes nothing, and exits 1 when a picture is not what its code draws |
+| `rubric --version`, `-v` | prints the version |
+| `rubric help`, `--help` | prints the usage page |
+
+Exit status 2 means that a file could not be read or written, or that `rubric.json` is wrong. The reason is on stderr, with what to do about it.
+
+## rubric.json
+
+```json
+{
+  "version": 1,
+  "theme": "one-dark-pro",
+  "grammars": { "roleplay": "grammars/roleplay.tmLanguage.json" },
+  "pictures": [
+    {
+      "file": "assets/example.svg",
+      "title": "A note only its owner can rename, in Roleplay",
+      "code": "README.md",
+      "language": "roleplay"
+    }
+  ]
+}
+```
+
+| Key | What it holds |
+| --- | --- |
+| `version` | 1 |
+| `theme` | the name of a theme that comes with Shiki, or the path of a VS Code theme that ends in `.json`. Without it, `one-dark-pro` |
+| `grammars` | the project's own languages: a name, and the path of its TextMate grammar. One with the name of a language rubric knows takes its place |
+| `pictures` | one entry for each SVG |
+| `file` | where the SVG goes, in a folder that exists |
+| `title` | what a screen reader says, and what shows when a mouse rests on the picture |
+| `code` | the file that holds the code. In a `.md` file it is the first code block in `language` |
+| `block` | for a `.md` file, which of the blocks in `language` it is, from 1 |
+| `language` | a name from `grammars`, or a language that comes with Shiki, such as `go` |
+
+Every path starts at the folder of `rubric.json` and stays in it. A key that isn't listed here is refused.
+
+## A grammar
+
+A [TextMate grammar](https://macromates.com/manual/en/language_grammars) is one JSON file that says which words of a language are keywords, names, texts and so on.
+Shiki, VS Code and GitHub read the same file, so a language needs only one.
+Rubric knows no language by itself: those it comes with are Shiki's grammars, and a project's own stands in the project.
+
+## The look
+
+The letters are JetBrains Mono, drawn as shapes. An SVG in a README can't load a font, so it looks the same on every computer.
+
+No two letters are joined: `==` and `!=` stay two signs each.
+
+The code stands on the theme's own background, so one picture reads on a light and on a dark page.
+
+A picture is as wide as its longest line, and gets smaller on a narrower page. Lines of up to 45 characters stay large enough on a phone.
+
+A tab reaches to the next fourth column. Every letter has the same weight, also where a theme asks for bold or italic.
+
+A character JetBrains Mono lacks, such as an emoji, is refused by name.
+
+## Text to copy
+
+Nobody can copy code from a picture. Keep the code in the README too, folded away under it:
+
+````md
+<img src="assets/example.svg" alt="A note only its owner can rename, in Roleplay">
+
+<details>
+<summary>The same code as text</summary>
+
+```roleplay
+table Note
+```
+
+</details>
+````
+
+With `code` set to `README.md`, the picture is drawn from that very block, and `rubric check` in the project's checks keeps the two alike.
