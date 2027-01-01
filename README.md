@@ -147,22 +147,56 @@ Nobody can select code in a picture, so keep the text in the README too, folded 
 
 ## Performance
 
-The first picture takes about 0.2 s longer than the next ones: timbre makes the engine that reads grammars then, and keeps it in your cache folder, such as `~/.cache/timbre`.
+`scripts/bench` times timbre's newest tag against [freeze](https://github.com/charmbracelet/freeze) and [codesnap](https://github.com/codesnap-rs/codesnap), and takes the path of codesnap's program:
+
+```sh
+scripts/bench "$(command -v codesnap)"
+```
+
+It needs [hyperfine](https://github.com/sharkdp/hyperfine) and GNU time, which macOS names `gtime`.
+It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LOAD=1` is set.
+
+### Time
+
+<img src="assets/results-time.svg" width="100%" alt="Time of timbre, freeze and codesnap to draw 100 lines of Go">
+
+Each tool draws the same 100 lines of Go as an SVG, 40 times in turn.
+The median is 51 ms for timbre, 46 ms for freeze and 615 ms for codesnap. Timbre and freeze are close: a run just before had them at 44 and 45 ms.
+Time and memory were measured on December 31, 2026, with timbre v0.2.1, on a computer that was in use.
+
+The very first picture takes timbre about 0.2 s longer, and isn't counted: it makes the engine that reads grammars then, and keeps it in your cache folder, such as `~/.cache/timbre`.
+
+### Memory
+
+<img src="assets/results-memory.svg" width="100%" alt="Peak memory of timbre, freeze and codesnap drawing 100 lines of Go">
+
+Memory is the peak of one run.
+The median is 18.1 MiB for timbre, 20.8 for freeze and 55.7 for codesnap.
+
+### Size
+
+<img src="assets/results-size.svg" width="100%" alt="Lines of code of timbre, freeze and codesnap">
+
+The chart counts each project's own code, Go for timbre and freeze and Rust for codesnap, without tests, blanks, comments or the libraries it uses.
+Freeze and codesnap also draw windows and other kinds of pictures, which their counts include.
+[Stave](https://github.com/whaaaley/stave) draws the charts from `charts.json`, and `stave count` counts the lines again.
 
 ## Compared with others
 
-[Freeze](https://github.com/charmbracelet/freeze) draws code as a picture too, for a post or a slide:
+[Freeze](https://github.com/charmbracelet/freeze) and [codesnap](https://github.com/codesnap-rs/codesnap) draw code as a picture too, for a post or a slide:
 
 ```
-                                Timbre              Freeze
-A language of your own          yes, by a grammar   no
-Takes a code block of a README  yes                 no
-Finds a picture that is old     yes                 no
-Pictures                        SVG                 SVG, PNG, WebP
-Window frame, shadow, numbers   no                  yes
+                                Timbre             Freeze          Codesnap
+A language of your own          yes, by a grammar  no              no
+Takes a code block of a README  yes                no              no
+Finds a picture that is old     yes                no              no
+Pictures                        SVG                SVG, PNG, WebP  SVG, PNG
+Letters in the SVG              shapes             text            a PNG inside
+SVG of the 100 lines            110 KB             389 KB          3.7 MB
+Window frame, shadow, numbers   no                 yes             yes
 ```
 
-Choose Freeze for one good-looking picture of code in a known language.
+Choose freeze or codesnap for one good-looking picture of code in a known language.
 
 ## Project structure
 
@@ -175,6 +209,7 @@ src/
   colors/              the color of each part of the code
   letters/             JetBrains Mono, with its license, and the shape of each letter
   draw/                code in color as an SVG
+bench/                 the program scripts/bench times the three tools with
 docs/
   reference.md         the settings, the commands and the look
 examples/              the grammar of a made-up language
@@ -186,10 +221,15 @@ CLAUDE.md              links to this README, for Claude Code
 .hooks/                the maintainer's Git hooks
 .parity/               which files timbre keeps in step with its sibling projects
 .gitattributes         checks every text file out with LF line endings, on every platform
+charts.json            the numbers behind each chart, from which stave draws it
 assets/
   example.svg          the picture at the top
+  results-time.svg     the time chart above
+  results-memory.svg   the memory chart above
+  results-size.svg     the lines-of-code chart above
 scripts/
   check                runs the lint, test and rule checks
+  bench                times timbre against freeze and codesnap
 .github/workflows/     the checks, and the release of main after them
 ```
 
@@ -198,7 +238,7 @@ scripts/
 Run each check from the repository's root:
 
 ```sh
-scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the example
+scripts/check lint       # gofmt, go vet on each system, exhaustive, dogtag, and the pictures
 scripts/check test       # go test ./...
 scripts/check cov        # go test -cover ./..., each package's share
 scripts/check decisions  # canon's rules in .canon/
@@ -206,6 +246,7 @@ scripts/check github     # the page on GitHub, with gh
 ```
 
 When `lint` names `assets/example.svg`, its code or the drawing changed: `go run . draw` draws it again.
+When it names a chart, that no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.3 count` draws it again.
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 [Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics with `go` among them, and the three badges at the top of the README.

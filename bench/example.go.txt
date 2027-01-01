@@ -1,0 +1,100 @@
+// Package pictures reads timbre.json, and takes a picture's code out of the file that holds it.
+package pictures
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"slices"
+	"strings"
+)
+
+// What a picture looks like where no theme is named. The background is darker than the theme's own.
+const (
+	defaultTheme      = "one-dark-pro"
+	defaultBackground = "#181c20"
+)
+
+// File is what timbre.json holds.
+type File struct {
+	Version  int               `json:"version"`
+	Theme    string            `json:"theme"`
+	Grammars map[string]string `json:"grammars"`
+	Pictures []Picture         `json:"pictures"`
+
+	// Background takes the place of the theme's own where it is not empty.
+	Background string `json:"-"`
+}
+
+// Picture is one SVG and the code it shows.
+type Picture struct {
+	File     string `json:"file"`
+	Title    string `json:"title"`
+	Code     string `json:"code"`
+	Block    int    `json:"block"`
+	Language string `json:"language"`
+}
+
+// Parse reads timbre.json and refuses what can't be drawn. Each error says what is wrong.
+func Parse(data []byte) (File, error) {
+	var file File
+	reader := json.NewDecoder(bytes.NewReader(data))
+	reader.DisallowUnknownFields()
+	if err := reader.Decode(&file); err != nil {
+		return File{}, placed(data, err)
+	}
+	if _, err := reader.Token(); !errors.Is(err, io.EOF) {
+		return File{}, errors.New("there is text after the last }")
+	}
+	if file.Version != 1 {
+		return File{}, fmt.Errorf("version is %d, and has to be 1", file.Version)
+	}
+	if file.Theme == "" {
+		file.Theme, file.Background = defaultTheme, defaultBackground
+	}
+	if file.OwnTheme() && !portable(file.Theme) {
+		return File{}, outside("theme", file.Theme)
+	}
+	for _, name := range slices.Sorted(maps.Keys(file.Grammars)) {
+		if name == "" || !portable(file.Grammars[name]) {
+			return File{}, outside("the grammar of "+name, file.Grammars[name])
+		}
+	}
+	if len(file.Pictures) == 0 {
+		return File{}, errors.New("pictures names no picture")
+	}
+	if err := settle(file.Pictures); err != nil {
+		return File{}, err
+	}
+	return file, file.apart()
+}
+
+// OwnTheme says whether the theme is a file of the project.
+func (f File) OwnTheme() bool { return strings.HasSuffix(f.Theme, ".json") }
+
+func settle(pictures []Picture) error {
+	for at := range pictures {
+		p := &pictures[at]
+		if !strings.HasSuffix(p.File, ".svg") {
+			return fmt.Errorf("file is %q, and has to end in .svg", p.File)
+		}
+		if !portable(p.File) {
+			return outside("file", p.File)
+		}
+		for _, earlier := range pictures[:at] {
+			if clash(earlier.File, p.File) {
+				return fmt.Errorf("%s and %s are one place on some systems", earlier.File, p.File)
+			}
+		}
+		if p.Title == "" || p.Code == "" || p.Language == "" {
+			return fmt.Errorf("%s needs a title, its code and its language", p.File)
+		}
+		if !portable(p.Code) {
+			return outside("code", p.Code)
+		}
+		if p.Block < 0 {
+			return fmt.Errorf("%s: block is %d, and the first is 1", p.File, p.Block)
+		}

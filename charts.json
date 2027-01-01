@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "file": "assets/results-time.svg",
+      "title": "Time to draw 100 lines of Go, median",
+      "unit": "ms",
+      "date": "2026-12-31",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "timbre", "version": "v0.2.1", "value": 50.9375, "low": 43.9567, "high": 60.933, "ours": true},
+        {"name": "freeze", "version": "v0.2.2", "value": 45.7597, "low": 38.7943, "high": 55.9196},
+        {"name": "codesnap", "version": "v0.14.0", "value": 614.986, "low": 543.478, "high": 742.775}
+      ]
+    },
+
+    {
+      "file": "assets/results-memory.svg",
+      "title": "Peak memory for 100 lines of Go, median",
+      "unit": "MiB",
+      "date": "2026-12-31",
+      "computer": "Core i7-8700K, linux amd64",
+      "rows": [
+        {"name": "timbre", "version": "v0.2.1", "value": 18.1055, "low": 17.7773, "high": 18.5312, "ours": true},
+        {"name": "freeze", "version": "v0.2.2", "value": 20.75, "low": 19.8984, "high": 21.3594},
+        {"name": "codesnap", "version": "v0.14.0", "value": 55.7441, "low": 55.2227, "high": 56.6875}
+      ]
+    },
+
+    {
+      "file": "assets/results-size.svg",
+      "title": "Lines of code",
+      "unit": "lines",
+      "date": "2026-12-31",
+      "rows": [
+        {"name": "timbre", "value": 1050, "ours": true, "count": {"files": ["*.go"]}},
+        {"name": "freeze", "version": "v0.2.2", "value": 1347, "count": {"files": ["*.go"], "repository": "https://github.com/charmbracelet/freeze"}},
+        {"name": "codesnap", "version": "v0.14.0", "value": 4774, "count": {"files": ["*.rs"], "repository": "https://github.com/codesnap-rs/codesnap"}}
+      ]
+    }
+  ]
+}

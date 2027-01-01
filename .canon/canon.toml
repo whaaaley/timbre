@@ -7,7 +7,7 @@ uses = [".canon-shared/go.toml", ".canon-shared/edge-go.toml", ".canon-shared/ho
 
 [[rule]]
 title = "The command alone prints and picks exit codes"
-paths = ["**/*.go", "!main.go", "!src/cli/**", "!**/*_test.go"]
+paths = ["**/*.go", "!main.go", "!src/cli/**", "!bench/**", "!**/*_test.go"]
 claims = [
   { op = "not contains", value = "os.Stderr" },
   { op = "not contains", value = "os.Exit" },
@@ -15,6 +15,7 @@ claims = [
 ]
 why = """
 Every other package returns what it found, and src/cli alone turns it into a reason line, a next: line and an exit code, so every refusal reads the same.
+The program in bench/ is a command of its own, which only scripts/bench starts.
 """
 
 [patterns.generated-marker]

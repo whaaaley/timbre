@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+freeze=0.2.2 codesnap=0.14.0 # the versions timed, which charts.json counts as well
+
+# Times timbre at its newest tag against freeze and codesnap, each drawing the same 100 lines of Go as an SVG, BENCH_RUNS times each (40 by default).
+# It writes the numbers into charts.json and draws the charts, and needs hyperfine and GNU time, which macOS names gtime.
+# It refuses to start while the one-minute load is above 1.5, unless BENCH_ANY_LOAD=1 is set.
+[ $# = 1 ] || { echo "usage: scripts/bench <codesnap>, the program of codesnap v$codesnap from its release page" >&2; exit 1; }
+load=$(env LC_ALL=C uptime | sed 's/.*load averages*: *//; s/[, ].*//')
+[[ $load =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "cannot read the load from uptime: $load" >&2; exit 1; }
+if [ "${BENCH_ANY_LOAD:-}" != 1 ] && awk "BEGIN { exit !($load > 1.5) }"; then
+  echo "the load is $load, too busy to time anything: try again when it is at most 1.5" >&2
+  exit 1
+fi
+[[ $("$1" --version) == *" $codesnap" ]] || { echo "$1 is not codesnap v$codesnap" >&2; exit 1; }
+gnutime=$(command -v gtime || echo /usr/bin/time)
+work=$(mktemp -d)
+trap 'git worktree remove --force "$work/src" 2>/dev/null; rm -rf "$work"' EXIT
+cp "$1" "$work/codesnap"
+tag=$(git describe --tags --abbrev=0)
+git worktree add -q --detach "$work/src" "$tag"
+go build -C "$work/src" -o "$work/timbre" .
+env GOBIN="$work" go install "github.com/charmbracelet/freeze@v$freeze"
+go build -o "$work/bench" ./bench
+
+# Each tool gets a home of its own, and has made there what it keeps before the timing starts.
+mkdir "$work/job" "$work/home"
+cp bench/example.go.txt "$work/job/example.go"
+echo '{"version": 1, "pictures": [{"file": "timbre.svg", "title": "Go", "code": "example.go", "language": "go"}]}' >"$work/job/timbre.json"
+homes=("HOME=$work/home" "XDG_CACHE_HOME=$work/home/.cache" "XDG_CONFIG_HOME=$work/home/.config")
+# Go keeps its modules where they are, since stave is run with go as well.
+homes+=("GOPATH=$(go env GOPATH)" "GOMODCACHE=$(go env GOMODCACHE)" "GOCACHE=$(go env GOCACHE)" LC_ALL=C)
+draws=("$work/timbre draw" "$work/freeze example.go -o freeze.svg" "$work/codesnap -f example.go -o codesnap.svg")
+for draw in "${draws[@]}"; do env -C "$work/job" "${homes[@]}" $draw </dev/null >/dev/null; done
+
+# Each has to have drawn the code, in color, so that none is timed on less work. Codesnap's SVG holds a PNG, so its colors can't be read.
+for tool in timbre freeze; do
+  colors=$(grep -oiE '#[0-9a-f]{6}' "$work/job/$tool.svg" | sort -u | grep -c '' || true)
+  [ "$colors" -ge 4 ] || { echo "$tool drew $colors colors" >&2; exit 1; }
+done
+grep -q 'data:image/png' "$work/job/codesnap.svg" || { echo "codesnap drew nothing" >&2; exit 1; }
+env "${homes[@]}" "$work/bench" "${BENCH_RUNS:-40}" "$gnutime" "$work" "$work/job" assets/results-time.svg assets/results-memory.svg \
+  timbre "$tag" "${draws[0]}" freeze "v$freeze" "${draws[1]}" codesnap "v$codesnap" "${draws[2]}"
