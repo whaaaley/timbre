@@ -47,7 +47,7 @@ verdict = "project"
 behavior = "which files only the maintainer may approve changes to"
 [files."scripts/check"]
 
-[[files."scripts/check".9fabaf8fe29c]]
+[[files."scripts/check".9c2423aeb7a9]]
 why = "The comment names the project the checks belong to."
 verdict = "project"
 behavior = "none, the comment names this project"
