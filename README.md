@@ -162,6 +162,7 @@ It refuses to start while the one-minute load is above 1.5, unless `BENCH_ANY_LO
 
 Each tool draws the same 100 lines of Go as an SVG, 40 times in turn.
 The median is 51 ms for timbre, 46 ms for freeze and 615 ms for codesnap. Timbre and freeze are close: a run just before had them at 44 and 45 ms.
+
 Time and memory were measured on December 31, 2026, with timbre v0.2.1, on a computer that was in use.
 
 The very first picture takes timbre about 0.2 s longer, and isn't counted: it makes the engine that reads grammars then, and keeps it in your cache folder, such as `~/.cache/timbre`.
@@ -247,6 +248,7 @@ scripts/check github     # the page on GitHub, with gh
 
 When `lint` names `assets/example.svg`, its code or the drawing changed: `go run . draw` draws it again.
 When it names a chart, that no longer shows what `charts.json` says or how many lines the files have: `go run github.com/whaaaley/stave@v0.1.3 count` draws it again.
+
 [Dogtag](https://whaaaley.github.io/dogtag/) holds each name to Conventional Files, and `scripts/check lint` runs it: `go run github.com/whaaaley/dogtag@v0.5.0`.
 [Canon](https://github.com/whaaaley/canon) is a separate tool, and has to be installed.
 A GitHub page passes with a description of 115 to 140 characters, a website, at least five topics with `go` among them, and the three badges at the top of the README.
