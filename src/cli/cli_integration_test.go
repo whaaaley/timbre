@@ -157,3 +157,21 @@ func TestTwoPicturesInOnePlaceAreRefused(t *testing.T) {
 		write(t, "assets/a.svg", "")
 	}
 }
+
+func TestAPictureIsNoLink(t *testing.T) {
+	for _, target := range []string{"assets/b.svg", "README.md"} {
+		project(t)
+		if err := os.Symlink(filepath.Join("..", target), "assets/a.svg"); err != nil {
+			t.Skip("this system makes no links: ", err)
+		}
+		before, _ := os.ReadFile(target)
+		for _, command := range []string{"draw", "check"} {
+			if _, errs := run(t, 2, command); !strings.Contains(errs, "assets/a.svg") || !strings.Contains(errs, "link") {
+				t.Fatalf("got %s", errs)
+			}
+		}
+		if after, _ := os.ReadFile(target); !bytes.Equal(before, after) {
+			t.Fatalf("%s was written through the link", target)
+		}
+	}
+}

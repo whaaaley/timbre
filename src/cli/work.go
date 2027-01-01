@@ -100,6 +100,9 @@ func kept(file pictures.File) *failure {
 		read = append(read, picture.Code)
 	}
 	for _, picture := range file.Pictures {
+		if pictures.Link(picture.File) {
+			return &failure{"the picture " + picture.File + " is a link to another place", "delete the link, or name that place in " + settings}
+		}
 		// read grows by each picture, so the next ones are held against it too.
 		for _, source := range read {
 			if pictures.Same(picture.File, source) {

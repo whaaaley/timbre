@@ -35,3 +35,9 @@ func place(path string) string {
 	}
 	return filepath.Join(folder, filepath.Base(path))
 }
+
+// Link says whether a path itself is a link to somewhere else.
+func Link(path string) bool {
+	info, err := os.Lstat(path)
+	return err == nil && info.Mode()&os.ModeSymlink != 0
+}
