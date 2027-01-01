@@ -117,3 +117,28 @@ func TestTheOtherCommands(t *testing.T) {
 		}
 	}
 }
+
+func TestDrawKeepsEveryFileItReads(t *testing.T) {
+	for name, c := range map[string]struct{ from, to string }{
+		"code":    {`"README.md", "language": "small"`, `"real/a.svg", "language": "xml"`},
+		"grammar": {`"small.tmLanguage.json"`, `"real/a.svg"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			project(t)
+			if err := os.Mkdir("real", 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Symlink("real", "linked"); err != nil {
+				t.Skip("this system makes no links: ", err)
+			}
+			write(t, "real/a.svg", grammar)
+			write(t, "rubric.json", strings.Replace(strings.Replace(data, "assets/a.svg", "linked/a.svg", 1), c.from, c.to, 1))
+			if _, errs := run(t, 2, "draw"); !strings.Contains(errs, "linked/a.svg") || !strings.Contains(errs, "real/a.svg") {
+				t.Fatalf("got %s", errs)
+			}
+			if kept, _ := os.ReadFile("real/a.svg"); string(kept) != grammar {
+				t.Fatal("the file was written over")
+			}
+		})
+	}
+}

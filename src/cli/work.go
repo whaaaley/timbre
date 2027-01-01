@@ -67,6 +67,9 @@ func every() ([]drawn, *failure) {
 	if err != nil {
 		return nil, &failure{settings + ": " + err.Error(), "correct it as docs/reference.md shows"}
 	}
+	if problem := kept(file); problem != nil {
+		return nil, problem
+	}
 	own, problem := brought(file)
 	if problem != nil {
 		return nil, problem
@@ -85,6 +88,25 @@ func every() ([]drawn, *failure) {
 		all = append(all, drawn{picture.File, svg})
 	}
 	return all, nil
+}
+
+// kept refuses a picture that would be written over a file it is drawn from.
+func kept(file pictures.File) *failure {
+	read := []string{settings, file.Theme}
+	for _, name := range slices.Sorted(maps.Keys(file.Grammars)) {
+		read = append(read, file.Grammars[name])
+	}
+	for _, picture := range file.Pictures {
+		read = append(read, picture.Code)
+	}
+	for _, picture := range file.Pictures {
+		for _, source := range read {
+			if pictures.Same(picture.File, source) {
+				return &failure{"the picture " + picture.File + " would take the place of " + source, "give the picture another name in " + settings}
+			}
+		}
+	}
+	return nil
 }
 
 // brought reads the project's own grammars and theme.
