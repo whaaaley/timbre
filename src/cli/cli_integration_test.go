@@ -118,60 +118,42 @@ func TestTheOtherCommands(t *testing.T) {
 	}
 }
 
-func TestDrawKeepsEveryFileItReads(t *testing.T) {
-	for name, c := range map[string]struct{ from, to string }{
-		"code":    {`"README.md", "language": "small"`, `"real/a.svg", "language": "xml"`},
-		"grammar": {`"small.tmLanguage.json"`, `"real/a.svg"`},
+func TestNoPathGoesThroughALink(t *testing.T) {
+	for name, c := range map[string]struct{ link, from, to string }{
+		"a picture's folder": {"linked", "assets/a.svg", "linked/a.svg"},
+		"a picture":          {"linked.svg", "assets/a.svg", "linked.svg"},
+		"code":               {"linked", `"README.md"`, `"linked/README.md"`},
+		"a grammar":          {"linked", `"small.tmLanguage.json"`, `"linked/small.json"`},
+		"a theme":            {"linked", `"dark.json"`, `"linked/dark.json"`},
 	} {
 		t.Run(name, func(t *testing.T) {
+			outside := t.TempDir()
 			project(t)
-			if err := os.Mkdir("real", 0o755); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.Symlink("real", "linked"); err != nil {
+			if err := os.Symlink(outside, c.link); err != nil {
 				t.Skip("this system makes no links: ", err)
 			}
-			write(t, "real/a.svg", grammar)
-			write(t, "rubric.json", strings.Replace(strings.Replace(data, "assets/a.svg", "linked/a.svg", 1), c.from, c.to, 1))
-			if _, errs := run(t, 2, "draw"); !strings.Contains(errs, "linked/a.svg") || !strings.Contains(errs, "real/a.svg") {
-				t.Fatalf("got %s", errs)
+			write(t, "rubric.json", strings.Replace(data, c.from, c.to, 1))
+			for _, command := range []string{"draw", "check"} {
+				if _, errs := run(t, 2, command); !strings.Contains(errs, c.link+" is a link") {
+					t.Fatalf("got %s", errs)
+				}
 			}
-			if kept, _ := os.ReadFile("real/a.svg"); string(kept) != grammar {
-				t.Fatal("the file was written over")
+			if left, err := os.ReadDir(outside); err != nil || len(left) > 0 {
+				t.Fatalf("%v, %v was written outside the project", err, left)
 			}
 		})
 	}
 }
 
-func TestTwoPicturesInOnePlaceAreRefused(t *testing.T) {
+func TestDrawLeavesAnotherNameOfTheSameFileAlone(t *testing.T) {
 	project(t)
-	if err := os.Symlink("assets", "linked"); err != nil {
-		t.Skip("this system makes no links: ", err)
+	write(t, "kept.txt", "mine")
+	if err := os.Link("kept.txt", "assets/a.svg"); err != nil {
+		t.Skip("this system makes no second names: ", err)
 	}
-	one := `{"file": "assets/a.svg", "title": "A table", "code": "README.md", "language": "small"}`
-	write(t, "rubric.json", strings.Replace(data, one, one+", "+strings.Replace(one, "assets", "linked", 1), 1))
-	for range 2 {
-		if _, errs := run(t, 2, "draw"); !strings.Contains(errs, "linked/a.svg") || !strings.Contains(errs, "assets/a.svg") {
-			t.Fatalf("got %s", errs)
-		}
-		write(t, "assets/a.svg", "")
+	run(t, 0, "draw")
+	if kept, _ := os.ReadFile("kept.txt"); string(kept) != "mine" {
+		t.Fatal("the file was written over by its other name")
 	}
-}
-
-func TestAPictureIsNoLink(t *testing.T) {
-	for _, target := range []string{"assets/b.svg", "README.md"} {
-		project(t)
-		if err := os.Symlink(filepath.Join("..", target), "assets/a.svg"); err != nil {
-			t.Skip("this system makes no links: ", err)
-		}
-		before, _ := os.ReadFile(target)
-		for _, command := range []string{"draw", "check"} {
-			if _, errs := run(t, 2, command); !strings.Contains(errs, "assets/a.svg") || !strings.Contains(errs, "link") {
-				t.Fatalf("got %s", errs)
-			}
-		}
-		if after, _ := os.ReadFile(target); !bytes.Equal(before, after) {
-			t.Fatalf("%s was written through the link", target)
-		}
-	}
+	run(t, 0, "check")
 }

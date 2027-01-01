@@ -67,8 +67,10 @@ func every() ([]drawn, *failure) {
 	if err != nil {
 		return nil, &failure{settings + ": " + err.Error(), "correct it as docs/reference.md shows"}
 	}
-	if problem := kept(file); problem != nil {
-		return nil, problem
+	for _, path := range file.Paths() {
+		if link := pictures.Link(path); link != "" {
+			return nil, &failure{link + " is a link, and " + settings + " names the files of this project alone", "name the file itself"}
+		}
 	}
 	own, problem := brought(file)
 	if problem != nil {
@@ -88,30 +90,6 @@ func every() ([]drawn, *failure) {
 		all = append(all, drawn{picture.File, svg})
 	}
 	return all, nil
-}
-
-// kept refuses a picture that would be written over a file that is read, or over another picture.
-func kept(file pictures.File) *failure {
-	read := []string{settings, file.Theme}
-	for _, name := range slices.Sorted(maps.Keys(file.Grammars)) {
-		read = append(read, file.Grammars[name])
-	}
-	for _, picture := range file.Pictures {
-		read = append(read, picture.Code)
-	}
-	for _, picture := range file.Pictures {
-		if pictures.Link(picture.File) {
-			return &failure{"the picture " + picture.File + " is a link to another place", "delete the link, or name that place in " + settings}
-		}
-		// read grows by each picture, so the next ones are held against it too.
-		for _, source := range read {
-			if pictures.Same(picture.File, source) {
-				return &failure{"the picture " + picture.File + " would take the place of " + source, "give the picture another name in " + settings}
-			}
-		}
-		read = append(read, picture.File)
-	}
-	return nil
 }
 
 // brought reads the project's own grammars and theme.

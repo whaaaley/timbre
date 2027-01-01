@@ -43,7 +43,7 @@ Exit status 2 means that a file could not be read or written, or that `rubric.js
 | `block` | for a `.md` file, which of the blocks in `language` it is, from 1 |
 | `language` | a name from `grammars`, or a language that comes with Shiki, such as `go` |
 
-Every path starts at the folder of `rubric.json` and stays in it. A key that isn't listed here is refused.
+Every path starts at the folder of `rubric.json`, stays in it and goes through no link. A key that isn't listed here is refused.
 
 ## A grammar
 

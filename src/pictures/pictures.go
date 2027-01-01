@@ -58,7 +58,10 @@ func Parse(data []byte) (File, error) {
 	if len(file.Pictures) == 0 {
 		return File{}, errors.New("pictures names no picture")
 	}
-	return file, settle(file.Pictures)
+	if err := settle(file.Pictures); err != nil {
+		return File{}, err
+	}
+	return file, file.apart()
 }
 
 // OwnTheme says whether the theme is a file of the project.
@@ -92,15 +95,38 @@ func settle(pictures []Picture) error {
 		}
 		p.Block = max(p.Block, 1)
 	}
-	return apart(pictures)
+	return nil
 }
 
-// apart refuses a picture that would be written over the code of one.
-func apart(pictures []Picture) error {
-	for _, drawn := range pictures {
-		for _, p := range pictures {
-			if clash(drawn.File, p.Code) {
-				return fmt.Errorf("the picture %s would take the place of the code %s", drawn.File, p.Code)
+// Paths gives every path the settings name: first what is read, then the pictures.
+func (f File) Paths() []string {
+	paths := f.sources()
+	for _, p := range f.Pictures {
+		paths = append(paths, p.File)
+	}
+	return paths
+}
+
+func (f File) sources() []string {
+	var paths []string
+	if f.OwnTheme() {
+		paths = append(paths, f.Theme)
+	}
+	for _, name := range slices.Sorted(maps.Keys(f.Grammars)) {
+		paths = append(paths, f.Grammars[name])
+	}
+	for _, p := range f.Pictures {
+		paths = append(paths, p.Code)
+	}
+	return paths
+}
+
+// apart refuses a picture that would be written over a file that is read.
+func (f File) apart() error {
+	for _, p := range f.Pictures {
+		for _, source := range f.sources() {
+			if clash(p.File, source) {
+				return fmt.Errorf("the picture %s would take the place of %s", p.File, source)
 			}
 		}
 	}

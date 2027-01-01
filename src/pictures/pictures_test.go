@@ -52,8 +52,9 @@ func TestParseNamesWhatIsWrong(t *testing.T) {
 		"over its own code": {`"code": "README.md"`, `"code": "assets/A.svg"`, "would take the place"},
 		"over another's code": {`"pictures": [`, `"pictures": [{"file": "b.svg", "title": "B", "code": "assets/a.svg", "language": "xml"}, `,
 			"would take the place"},
-		"no pictures": {`{"file": "assets/a.svg", "title": "A", "code": "README.md", "language": "small"}`, "", "pictures"},
-		"text after":  {"}]\n}", "}]\n} {}", "after"},
+		"over a grammar": {"grammars/small.json", "assets/A.svg", "would take the place"},
+		"no pictures":    {`{"file": "assets/a.svg", "title": "A", "code": "README.md", "language": "small"}`, "", "pictures"},
+		"text after":     {"}]\n}", "}]\n} {}", "after"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			text := strings.Replace(good, c.from, c.to, 1)
