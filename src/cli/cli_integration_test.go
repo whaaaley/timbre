@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -183,4 +184,36 @@ func TestWithoutAThemeTheBackgroundIsTimbresOwn(t *testing.T) {
 			t.Errorf("%q: want %s in %.700s", theme, want, picture)
 		}
 	}
+}
+
+func TestDrawGivesAChangedPictureANewAddress(t *testing.T) {
+	project(t)
+	body := "# A\r\n\n<img src=\"assets/a.svg?v=0\"> ![](assets/a.svg?v=) ![](other/assets/a.svg?v=1) [b](assets/a.svg)\n\n```small\ntable User\n```\n"
+	address := regexp.MustCompile(`"assets/a\.svg\?v=([0-9a-f]{8})"> !\[\]\(assets/a\.svg\?v=([0-9a-f]{8})\) !\[\]\(other/assets/a\.svg\?v=1\) \[b\]\(assets/a\.svg\)`)
+	last := ""
+	for _, name := range []string{"User", "Note"} {
+		write(t, "README.md", strings.Replace(body, "User", name, 1))
+		if _, errs := run(t, 1, "check"); !strings.Contains(errs, "README.md") {
+			t.Fatalf("got %s", errs)
+		}
+		run(t, 0, "draw")
+		run(t, 0, "check")
+		page, _ := os.ReadFile("README.md")
+		found := address.FindStringSubmatch(string(page))
+		if found == nil || found[1] != found[2] || found[1] == last || !strings.HasPrefix(string(page), "# A\r\n\n<img") {
+			t.Fatalf("after %q: got %s", last, page)
+		}
+		last = found[1]
+	}
+}
+
+func TestDrawWorksWithoutAReadme(t *testing.T) {
+	project(t)
+	write(t, "rename.small", "table User\n")
+	write(t, "timbre.json", strings.Replace(data, "README.md", "rename.small", 1))
+	if err := os.Remove("README.md"); err != nil {
+		t.Fatal(err)
+	}
+	run(t, 0, "draw")
+	run(t, 0, "check")
 }

@@ -1,9 +1,0 @@
-recipe "White bread" for 8
-
-  take 500 g flour
-  take 350 ml water   # as warm as your hand
-  take 10 g salt
-
-  mix flour, water, salt
-  rest 12 h
-  bake 45 min at 230 C

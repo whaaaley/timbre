@@ -19,9 +19,11 @@ SYNOPSIS
 DESCRIPTION
     draw writes every SVG that timbre.json in the current folder
     names. The same code gives the same picture on every computer.
+    Where README.md shows one with ?v= behind its address, a mark of
+    the picture goes there, so that no page shows an old copy.
 
     check writes nothing. It fails when an SVG is not what its code
-    draws.
+    draws, or when README.md shows one by an old address.
 
     A language is a TextMate grammar, the kind of file that Shiki and
     VS Code read. Timbre comes with Shiki's, and takes the project's

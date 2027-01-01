@@ -13,7 +13,10 @@ import (
 	"github.com/whaaaley/timbre/src/pictures"
 )
 
-const settings = "timbre.json"
+const (
+	settings = "timbre.json"
+	readme   = "README.md"
+)
 
 // drawn is one picture as its code draws it now.
 type drawn struct{ file, svg string }
@@ -29,6 +32,16 @@ func draw() (string, *failure) {
 			return "", &failure{err.Error(), "make the picture's folder, or make it writable"}
 		}
 		said.WriteString("drew " + one.file + "\n")
+	}
+	page, now, problem := addressed(all)
+	if problem != nil {
+		return "", problem
+	}
+	if page != now {
+		if err := pictures.WriteFile(readme, now); err != nil {
+			return "", &failure{err.Error(), "make it writable"}
+		}
+		said.WriteString("gave the pictures in " + readme + " their new addresses\n")
 	}
 	return said.String(), nil
 }
@@ -49,10 +62,33 @@ func check() (int, *failure) {
 			old = append(old, one.file+" is not what its code draws")
 		}
 	}
+	page, now, problem := addressed(all)
+	if problem != nil {
+		return 2, problem
+	}
+	if page != now {
+		old = append(old, readme+" shows a picture by an old address")
+	}
 	if old != nil {
 		return 1, &failure{strings.Join(old, "\ntimbre: "), "run timbre draw"}
 	}
 	return 0, nil
+}
+
+// addressed gives the README as it is, and with the newest address of each picture. A README that isn't there stays so.
+func addressed(all []drawn) (page, now string, problem *failure) {
+	text, err := pictures.ReadFile(readme)
+	if errors.Is(err, fs.ErrNotExist) || pictures.Link(readme) != "" {
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", &failure{err.Error(), "make the file readable"}
+	}
+	page, now = string(text), string(text)
+	for _, one := range all {
+		now = pictures.Address(now, one.file, one.svg)
+	}
+	return page, now, nil
 }
 
 // every draws all pictures before one is written, so that a failure leaves the folder as it was.

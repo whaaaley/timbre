@@ -12,7 +12,24 @@ GitHub colors the code in a README, but only in the languages it knows. Code in 
 
 Timbre draws such code as an SVG. You bring the grammar of the language, and a check fails while a picture shows old code.
 
-<img src="assets/example.svg" alt="A bread recipe in a made-up language, in color">
+<img src="assets/example.svg?v=bec1ff2c" alt="A bread recipe in a made-up language, in color">
+
+<details>
+<summary>The same code as text</summary>
+
+```recipe
+recipe "White bread" for 8
+
+  take 500 g flour
+  take 350 ml water   # as warm as your hand
+  take 10 g salt
+
+  mix flour, water, salt
+  rest 12 h
+  bake 45 min at 230 C
+```
+
+</details>
 
 This language is made up. [Its grammar](examples/recipe.tmLanguage.json) is five lines of patterns.
 
@@ -83,9 +100,11 @@ SYNOPSIS
 DESCRIPTION
     draw writes every SVG that timbre.json in the current folder
     names. The same code gives the same picture on every computer.
+    Where README.md shows one with ?v= behind its address, a mark of
+    the picture goes there, so that no page shows an old copy.
 
     check writes nothing. It fails when an SVG is not what its code
-    draws.
+    draws, or when README.md shows one by an old address.
 
     A language is a TextMate grammar, the kind of file that Shiki and
     VS Code read. Timbre comes with Shiki's, and takes the project's
@@ -118,11 +137,13 @@ FILES
 
 **No old pictures.** `timbre check` draws again without writing, and fails when a picture differs.
 
+**No cached pictures.** End a picture's address in your README with `?v=`, and `timbre draw` puts a mark of its content there, so a page that keeps pictures for a while shows a changed one at once.
+
 **Any theme.** `theme` names one of Shiki's or a VS Code theme of your own, and its background comes with it, so one picture suits a light and a dark page.
 
 **Letters as they are typed.** JetBrains Mono is drawn without joined letters: `==` stays two signs.
 
-Nobody can copy code from a picture, so keep the text in the README too. [The reference](docs/reference.md) shows how, and lists every key.
+Nobody can select code in a picture, so keep the text in the README too, folded away as it is above. [The reference](docs/reference.md) shows how, and lists every key.
 
 ## Performance
 
@@ -157,7 +178,7 @@ src/
   draw/                code in color as an SVG
 docs/
   reference.md         the settings, the commands and the look
-examples/              a made-up language: its grammar, and a recipe in it
+examples/              the grammar of a made-up language
 SKILL.md               rules for coding agents that change a picture
 AGENTS.md              links to this README, for coding agents
 CLAUDE.md              links to this README, for Claude Code

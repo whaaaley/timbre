@@ -6,8 +6,8 @@ Timbre draws code in color as an SVG, for a page that can't color the language i
 
 | Command | What it does |
 | --- | --- |
-| `timbre draw` | writes every picture that `timbre.json` in the current folder names |
-| `timbre check` | writes nothing, and exits 1 when a picture is not what its code draws |
+| `timbre draw` | writes every picture that `timbre.json` in the current folder names, and its new address into `README.md` |
+| `timbre check` | writes nothing, and exits 1 when a picture is not what its code draws, or `README.md` shows it by an old address |
 | `timbre --version`, `-v` | prints the version |
 | `timbre help`, `--help` | prints the usage page |
 
@@ -65,12 +65,18 @@ A tab reaches to the next fourth column. Every letter has the same weight, also 
 
 A character JetBrains Mono lacks, such as an emoji, is refused by name.
 
+## A changed picture
+
+GitHub and browsers keep a picture for some minutes, so a changed one can look old.
+Write `?v=` behind its address in `README.md`, as in `assets/example.svg?v=`. `timbre draw` puts a mark of the picture's content there, and a changed picture has an address nobody has kept.
+An address without `?v=` stays as it is.
+
 ## Text to copy
 
 Nobody can copy code from a picture. Keep the code in the README too, folded away under it:
 
 ````md
-<img src="assets/example.svg" alt="A note only its owner can rename, in Roleplay">
+<img src="assets/example.svg?v=" alt="A note only its owner can rename, in Roleplay">
 
 <details>
 <summary>The same code as text</summary>
